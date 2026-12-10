@@ -1,0 +1,45 @@
+{
+  "feature_columns": [
+    "Age",
+    "KM_k",
+    "CNG",
+    "Model_City IVTEC",
+    "Model_Civic",
+    "Model_Corolla GLI",
+    "Model_Cultus VXR",
+    "Model_Mehran VXR"
+  ],
+  "available_models": [
+    "Alto",
+    "City IVTEC",
+    "Civic",
+    "Corolla GLI",
+    "Cultus VXR",
+    "Mehran VXR"
+  ],
+  "fuel_types": [
+    "Petrol",
+    "CNG"
+  ],
+  "year_min": 2005,
+  "year_max": 2018,
+  "km_min": 1000,
+  "km_max": 300000,
+  "age_reference_year": 2020,
+  "intercept": 14.498632,
+  "coefficients": {
+    "Age": -0.6786,
+    "KM_k": -0.011765,
+    "CNG": -0.102171,
+    "Model_City IVTEC": 5.212026,
+    "Model_Civic": 8.933109,
+    "Model_Corolla GLI": 6.830341,
+    "Model_Cultus VXR": 0.257953,
+    "Model_Mehran VXR": -2.97575
+  },
+  "metrics": {
+    "test_mae_lakh": 1.243,
+    "test_rmse_lakh": 1.831,
+    "test_r2": 0.897
+  }
+}

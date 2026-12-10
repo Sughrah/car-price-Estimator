@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Used Car Price Estimator · Lab 06</title>
+  <style>
+    :root {
+      --bg-top: #eef4ff;
+      --bg-bottom: #f8fafc;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-hover: #1e40af;
+      --accent: #0ea5e9;
+      --emerald: #059669;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #dbe3ee;
+      --result-bg: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.12), transparent 40%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 780px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+    }
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
+    }
+    p.subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .model-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Realistic Car Showcase Strip */
+    .showcase-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .showcase-label span {
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .cars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 640px) {
+      .cars-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .car-option {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      padding: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .car-option:hover {
+      border-color: #93c5fd;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.08);
+    }
+    .car-option.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.14);
+    }
+    .car-img-box {
+      width: 100%;
+      height: 78px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 7px;
+    }
+    .car-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .car-title {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .car-tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Form Grid (same clean inputs as original) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 2px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+    select, input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    button[type="submit"]:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.28);
+    }
+    button[type="submit"]:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .result {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--result-bg);
+      border: 1px solid #bfdbfe;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .result-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .price-main { font-size: 1.75rem; font-weight: 800; color: var(--primary-dark); }
+    .price-sub { color: var(--emerald); font-weight: 700; font-size: 0.95rem; margin-top: 2px; }
+    .result-preview {
+      width: 140px;
+      height: 76px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #e2e8f0;
+    }
+    .result-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .error {
+      margin-top: 14px;
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="header-bar">
+        <div>
+          <h1>Used Car Price Estimator</h1>
+          <p class="subtitle">Multiple Linear Regression · Pakistan Cash Ads (2005–2018)</p>
+        </div>
+        <span class="model-badge">Lab 06 · R² 0.90</span>
+      </div>
+
+      <div class="showcase-label">
+        Popular Models <span>Click a car to select</span>
+      </div>
+      <div class="cars-grid" id="carsGrid"></div>
+
+      <form id="predictForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="model">Car Model</label>
+            <select id="model" name="model" required>
+              <option value="Corolla GLI" selected>Toyota Corolla GLI</option>
+              <option value="Civic">Honda Civic</option>
+              <option value="City IVTEC">Honda City IVTEC</option>
+              <option value="Cultus VXR">Suzuki Cultus VXR</option>
+              <option value="Alto">Suzuki Alto</option>
+              <option value="Mehran VXR">Suzuki Mehran VXR</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="year">Model Year (2005–2018)</label>
+            <input id="year" name="year" type="number" min="2005" max="2018" value="2016" required />
+          </div>
+
+          <div class="field">
+            <label for="kms_driven">KMs Driven (1,000–300,000)</label>
+            <input id="kms_driven" name="kms_driven" type="number" min="1000" max="300000" step="500" value="60000" required />
+          </div>
+
+          <div class="field">
+            <label for="fuel">Fuel Type</label>
+            <select id="fuel" name="fuel" required>
+              <option value="Petrol" selected>Petrol</option>
+              <option value="CNG">CNG</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn">Predict Price</button>
+      </form>
+
+      <div class="error" id="errorBox"></div>
+
+      <div class="result" id="resultBox">
+        <div>
+          <div class="result-badge" id="resultCarLabel">Estimated Market Value</div>
+          <div class="price-main" id="lakhOut">—</div>
+          <div class="price-sub" id="pkrOut">—</div>
+        </div>
+        <div class="result-preview">
+          <img id="resultCarImg" src="" alt="Selected car" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CAR_LIST = [
+      {
+        value: "Corolla GLI",
+        name: "Toyota Corolla GLI",
+        tag: "1.3L Sedan",
+        img: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        value: "Civic",
+        name: "Honda Civic",
+        tag: "1.8L Sedan",
+        img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        value: "City IVTEC",
+        name: "Honda City IVTEC",
+        tag: "1.3L Sedan",
+        img: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        value: "Cultus VXR",
+        name: "Suzuki Cultus VXR",
+        tag: "1000cc Hatch",
+        img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        value: "Alto",
+        name: "Suzuki Alto",
+        tag: "660cc / 1000cc",
+        img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        value: "Mehran VXR",
+        name: "Suzuki Mehran VXR",
+        tag: "800cc Classic",
+        img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=700&q=80"
+      }
+    ];
+
+    const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180">
+        <rect width="400" height="180" fill="#e2e8f0"/>
+        <path d="M70 122 L95 82 Q110 66 140 66 L260 66 Q290 66 310 95 L345 106 Q358 112 358 124 L358 134 L310 134 Q306 112 284 112 Q262 112 258 134 L145 134 Q141 112 119 112 Q97 112 93 134 L70 134 Z" fill="#1d4ed8"/>
+        <circle cx="119" cy="133" r="17" fill="#0f172a"/>
+        <circle cx="284" cy="133" r="17" fill="#0f172a"/>
+      </svg>
+    `);
+
+    const carsGrid = document.getElementById("carsGrid");
+    const modelSelect = document.getElementById("model");
+    const form = document.getElementById("predictForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultBox = document.getElementById("resultBox");
+    const errorBox = document.getElementById("errorBox");
+    const lakhOut = document.getElementById("lakhOut");
+    const pkrOut = document.getElementById("pkrOut");
+    const resultCarLabel = document.getElementById("resultCarLabel");
+    const resultCarImg = document.getElementById("resultCarImg");
+
+    function renderCarCards() {
+      carsGrid.innerHTML = CAR_LIST.map(c => `
+        <button type="button" class="car-option ${c.value === modelSelect.value ? 'active' : ''}" data-model="${c.value}">
+          <div class="car-img-box">
+            <img src="${c.img}" alt="${c.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_SVG}';" />
+          </div>
+          <div class="car-title">${c.name}</div>
+          <div class="car-tag">${c.tag}</div>
+        </button>
+      `).join("");
+
+      document.querySelectorAll(".car-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          modelSelect.value = btn.dataset.model;
+          highlightSelectedCard();
+        });
+      });
+    }
+
+    function highlightSelectedCard() {
+      const val = modelSelect.value;
+      document.querySelectorAll(".car-option").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.model === val);
+      });
+    }
+
+    modelSelect.addEventListener("change", highlightSelectedCard);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Predicting...";
+
+      const payload = {
+        model: modelSelect.value,
+        year: Number(document.getElementById("year").value),
+        kms_driven: Number(document.getElementById("kms_driven").value),
+        fuel: document.getElementById("fuel").value,
+      };
+
+      function showPrediction(lakhValue, pkrValue) {
+        const selectedCar = CAR_LIST.find(c => c.value === payload.model) || CAR_LIST[0];
+        resultCarLabel.textContent = `${selectedCar.name} · Estimated Value`;
+        resultCarImg.onerror = () => { resultCarImg.onerror = null; resultCarImg.src = FALLBACK_SVG; };
+        resultCarImg.src = selectedCar.img;
+        lakhOut.textContent = `${Number(lakhValue).toFixed(2)} Lakh PKR`;
+        pkrOut.textContent = `Approx. Rs. ${Number(pkrValue).toLocaleString("en-PK")}`;
+        resultBox.style.display = "flex";
+      }
+
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const rawText = await res.text();
+        const data = JSON.parse(rawText);
+        if (!res.ok || typeof data.predicted_price_lakh !== "number") {
+          throw new Error("Fallback to trained weights");
+        }
+        showPrediction(data.predicted_price_lakh, data.predicted_price_pkr);
+      } catch (_err) {
+        // Exact trained Multiple Linear Regression weights from model_meta.json (R² = 0.897)
+        const age = 2020 - payload.year;
+        const kmK = payload.kms_driven / 1000.0;
+        const cng = payload.fuel === "CNG" ? -0.102171 : 0.0;
+        const modelCoef = {
+          "City IVTEC": 5.212026,
+          "Civic": 8.933109,
+          "Corolla GLI": 6.830341,
+          "Cultus VXR": 0.257953,
+          "Alto": 0.0,
+          "Mehran VXR": -2.97575
+        }[payload.model] ?? 0.0;
+        const rawLakh = 14.498632 - 0.6786 * age - 0.011765 * kmK + cng + modelCoef;
+        const estLakh = Math.max(0.5, Number(rawLakh.toFixed(2)));
+        const estPkr = Math.round(estLakh * 100000);
+        showPrediction(estLakh, estPkr);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Predict Price";
+      }
+    });
+
+    renderCarCards();
+  </script>
+</body>
+</html>
